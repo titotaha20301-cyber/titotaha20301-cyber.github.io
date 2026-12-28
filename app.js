@@ -436,8 +436,17 @@ if (typeof document !== "undefined") {
     if (!configured) status("لسه محتاجين ربط قاعدة البيانات عشان الحسابات تشتغل.", "info");
     if (!sameMode) panel.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  $("adminBtn").onclick = () => openAuth("admin");
-  $("supervisorsBtn").onclick = () => openAuth("supervisors");
+  $("menuBtn").onclick = event => {
+    event.stopPropagation();
+    const menu = $("sideMenu");
+    menu.classList.toggle("open");
+    $("menuBtn").setAttribute("aria-expanded", menu.classList.contains("open") ? "true" : "false");
+  };
+  document.addEventListener("click", event => {
+    if (!$("sideMenu").contains(event.target)) { $("sideMenu").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); }
+  });
+  $("adminBtn").onclick = () => { $("sideMenu").classList.remove("open"); openAuth("admin"); };
+  $("supervisorsBtn").onclick = () => { $("sideMenu").classList.remove("open"); openAuth("supervisors"); };
   $("closeAuthBtn").onclick = () => $("authPanel").classList.remove("open");
   $("loginBtn").onclick = async event => {
     if (!configured) return status("ربط قاعدة البيانات لسه مش مفعّل.", "err");
