@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كتالوج وحدات مسار للتسويق العقاري</title>
+<meta name="description" content="كتالوج وحدات مسار للتسويق العقاري — شقق ومحلات وكافيهات للإيجار والبيع">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f7f1e3;color:#17233b}
+header{position:relative;background:linear-gradient(135deg,#0b3d91,#1464d2);color:#fff;padding:68px 18px 28px;text-align:center}
+.admin-login{position:absolute;top:14px;left:14px;z-index:10;background:#ffd54d;color:#17233b;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:10px 18px;font-size:15px}
+.admin-login:hover,.admin-login:focus-visible{background:#fff;color:#0b3d91;outline:3px solid #ffd54d;outline-offset:2px}
+header h1{margin:0;font-size:34px}header p{margin:6px 0;opacity:.92}.phones a{color:#fff;font-weight:700;text-decoration:none;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px;display:inline-block;margin:4px;direction:ltr}
+.wrap{max-width:1100px;margin:auto;padding:16px}
+.controls{position:sticky;top:0;background:#f7f1e3;padding:12px 0;z-index:5}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8cdb4;border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#0b3d91;font-weight:700;cursor:pointer;font-family:inherit}
+button.active{background:#0b3d91;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(20,40,80,.08);border-top:6px solid #1464d2}
+.card.unavailable{opacity:.65;border-top-color:#999}
+.code{font-size:42px;font-weight:900;color:#0b3d91;line-height:1}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.badge{background:#eef4ff;color:#0b3d91;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.badge.ok{background:#e7f7ec;color:#137333}.badge.no{background:#f1f1f1;color:#555}
+.area{font-weight:800;font-size:18px}.meta{color:#444;line-height:1.9}.price{font-size:22px;font-weight:900;color:#0b3d91}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions a,.actions button{text-decoration:none;background:#0b3d91;color:#fff;padding:10px 14px;border-radius:999px;font-weight:700}
+.actions .wa{background:#1faa55}.actions .copy{background:#eef4ff;color:#0b3d91}
+.adminbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adminbar button{background:#17233b;color:#fff}
+.panel{background:#fff;border-radius:18px;padding:16px;margin:14px 0;display:none}.panel.open{display:block}
+.panel label{display:block;margin:10px 0 4px;font-weight:700}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.danger{background:#c62828!important;color:#fff!important}.muted{color:#666;font-size:14px;line-height:1.8}
+footer{text-align:center;padding:28px;color:#555}
+@media(max-width:600px){.row{grid-template-columns:1fr}header h1{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+<button id="adminBtn" class="admin-login">🔐 دخول الأدمن</button>
+<h1>مسار للتسويق العقاري</h1>
+<p>كتالوج الوحدات — تواصل. عاين. امتلك.</p>
+<div class="phones"><a href="tel:01507735506">01507735506</a><a href="tel:01507736488">01507736488</a></div>
+</header>
+<main class="wrap">
+<div class="controls">
+<input id="q" type="search" placeholder="ابحث بالكود أو المنطقة أو النوع...">
+<div class="filters" id="filters"></div>
+<div class="adminbar">
+<button id="addBtn" style="display:none">➕ إضافة وحدة</button>
+<button id="exportBtn" style="display:none">⬇ تصدير البيانات</button>
+<button id="resetBtn" style="display:none">↩ رجوع للأصل</button>
+<button id="lockBtn" style="display:none">🔒 قفل</button>
+</div>
+<p class="muted" id="count"></p>
+</div>
+
+<section class="panel" id="formPanel">
+<h2 id="formTitle">إضافة وحدة</h2>
+<div class="row">
+<div><label>الكود</label><input id="f_code" type="number"></div>
+<div><label>النوع</label><select id="f_type"><option>شقة</option><option>محل</option><option>كافيه</option><option>مخزن</option><option>مكتب</option><option>منزل</option></select></div>
+<div><label>إيجار / بيع</label><select id="f_deal"><option>إيجار</option><option>بيع</option></select></div>
+<div><label>الحالة</label><select id="f_status"><option value="available">متاح</option><option value="unavailable">🌟 غير متاح</option></select></div>
+</div>
+<label>المنطقة</label><input id="f_area">
+<div class="row">
+<div><label>المساحة</label><input id="f_size" placeholder="90م"></div>
+<div><label>السعر / الإيجار</label><input id="f_price"></div>
+<div><label>التأمين</label><input id="f_deposit"></div>
+</div>
+<label>التفاصيل</label><textarea id="f_details" rows="3"></textarea>
+<div class="actions"><button id="saveBtn">حفظ</button><button id="cancelBtn" class="copy">إلغاء</button></div>
+<p class="muted">الحفظ هنا دائم على نفس الجهاز والمتصفح. عشان التعديل يوصل لكل اللي معاهم الرابط، صدّر البيانات وابعتها لتحديث النسخة المنشورة، أو اربط الكتالوج بقاعدة بيانات مجانية بحساب.</p>
+</section>
+
+<div class="grid" id="grid"></div>
+</main>
+<footer>مسار للتسويق العقاري — 01507735506 / 01507736488</footer>
+<script>
+const DEFAULT_UNITS=[
+[434,"محل","إيجار","الشعراوي القديم بجوار سوبر ماركت السندس، ناحية شارع النزهة","عرض 3 × طول 10","12000","50000","مدة ثلاث سنين، متاح فيديو","available"],
+[433,"شقة","إيجار","أرض الحافي - بعد قهوة الكرنك - شارع أسامة بدوي","","2200","تقديمة 230000","الدور الأخير (الـ6)، متشطبة، فيها عدادات، متاح فيديو","available"],
+[432,"شقة","بيع","متفرعة من شارع اللواء، بيجام، شبرا الخيمة","130م","900000","","في برج بأسانسير، ناصية على شارعين، ثامن بلكونة، 3 غرف وريسبشن وبلكونة وحمام ومطبخ، تشطيب جبس بورد، عداد كهرباء ومياه، الغاز موجود في البرج، متاح فيديو","available"],
+[431,"شقة","بيع","شارع 6م متفرع من شارع عمر مكرم بجوار نادي بيجام، شبرا الخيمة","86م","2900000","","منزل ملاكي، الأول مخزن، الثاني شقة سوبر لوكس غرفتان وريسبشن، الثالث طوب أحمر، متاح فيديو","available"],
+[430,"شقة","بيع","متفرعة من شارع السوق، جمال عبد الناصر، منطي، شبرا الخيمة","120م","800000","","ثالث بلكونة، 3 غرف وريسبشن، تشطيب جبس بورد، عداد كهرباء وغاز ومياه، متاح فيديو","available"],
+[429,"شقة","بيع","متفرعة من شارع السوق، جمال عبد الناصر، منطي، شبرا الخيمة","120م","750000","","الدور السادس، 3 غرف وريسبشن، تشطيب جبس بورد، متاح فيديو","available"],
+[428,"شقة","بيع","بيجام، شبرا الخيمة","80م صافي","950000","","منزل 5 أدوار، يجمع إيجار 5500 شهريًا، متاح صور","available"],
+[427,"شقة","بيع","متفرعة من شارع اللواء، بيجام، شبرا الخيمة","75م","520000","","رابع بلكونة، 3 غرف وصالة، تشطيب جبس بورد، متاح فيديو","available"],
+[426,"شقة","بيع","متفرعة من شارع اللواء، بيجام، شبرا الخيمة","75م","550000","","3 غرف وصالة، تشطيب جبس بورد، متاح فيديو","available"],
+[425,"شقة","بيع","قرب أول أرض الحافي وبنزينة منطي","85م","480000","","رابع بلكونة وأخير، غرفتان وريسبشن، سوبر لوكس، متاح فيديو","available"],
+[424,"محل","إيجار","منطي — تالت نمرة من شارع جمال عبد الناصر","25م + 21م","3500 / 3000","7000 / 6000","محلين: 25م إيجار 3500 تأمين 7000، و21م متشطب إيجار 3000 تأمين 6000 — مدة سنتين","available"],
+[423,"كافيه","إيجار","زهراء مدينة نصر — شارع 6 أكتوبر متفرع من حسني مبارك","200م داخلي","25000","شهرين","كافيه شعبي، بدون خارجي، مقدم شهرين، عقد سنة","available"],
+[422,"شقة","بيع","الشارع الجديد — أبو الهنا","90م","650000","","","available"],
+[421,"شقة","إيجار","أم بيومي — آخر شارع قهوة عسلية","90م","3500 / 3000 / 2500 حسب الدور","15000","عرسان فقط، 2 وصالة، تسليم لوكس بعد شهرين، غاز وكهربا عداد قديم","available"],
+[420,"محل","إيجار","ترعة الشابوري","20م","3000","شهرين","مدة سنتين","available"],
+[419,"شقة","إيجار","آخر كريستال عصفور","75م","3000","3000","","available"],
+[418,"شقة","إيجار","أم بيومي","","","","شقق عرسان","available"],
+[415,"مخزن","إيجار","نزلة بهتيم","120م","5000","","","available"],
+[414,"شقة","إيجار","الشعراوي القديم","120م","3700","10000","","available"],
+[413,"شقة","بيع","أم بيومي","95م","750000","","","available"],
+[412,"شقة","إيجار","بجوار نادي بهتيم","","2000","","","available"],
+[411,"شقة","إيجار","بهتيم","","1500","","","available"],
+[410,"شقة","بيع","برج كوكو","127م","2250000","","","available"],
+[409,"شقة","بيع","برج القصاص","115م + روف","1500000","","","available"],
+[408,"مكتب","إيجار","الشارع الجديد","","8000","20000","","available"],
+[407,"شقة","إيجار","شارع السيدة زينب أمام هايبر الروضة","","4000","10000","دور خامس، 3 غرف، أول سكن","available"],
+[406,"كافيه","إيجار","مصر الجديدة","","80000","","تنازل 500,000","available"],
+[405,"كافيه","إيجار","مدينة نصر — حي السفارات","150م","60000","","","available"],
+[402,"كافيه","إيجار","شارع 26 يوليو","210م + 100م خارجي","85000","","","available"],
+[401,"كافيه","إيجار","الدقي","55م","17000","","تنازل 200,000","available"],
+[399,"كافيه","إيجار","الدقي — شارع مصدق","دورين","90000","","","available"],
+[362,"كافيه","إيجار","المهندسين","200م","100000","","","available"],
+[325,"شقة","بيع","آخر شارع الـ 8 - قرب مساكن السيسي والروضة","70 متر","550000","","الدور الخامس، غرفتين + ريسبشن، تشطيب عالي جداً - هاي لوكس، قابل للتفاوض البسيط، متاح صور","available"],
+[435, "شقة", "إيجار", "أرض الجنينة - شارع الأحمدي", "", "1500", "تقديمة 150000", "أوضتين + صالة، عدادات كاملة، متاح فيديو", "available"],
+[404, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "السعر غير مذكور في الجروب", "available"],
+[403, "محل", "بيع", "بيجام", "", "سعر المتر 50000", "", "مؤجر حاليًا بإيجار 9000 ثم 14000 كما في الإعلان", "available"],
+[400, "شقة", "بيع", "أول شارع الروضة قرب قهوة المحلاوي", "85م", "720000", "", "دور ثامن، برج بأسانسير، شقتان متاحتان، قابل لتفاوض بسيط، إعادة نشر كود 370", "available"],
+[398, "شقة", "إيجار", "العزبة الحمراء أمام مستشفى بهتيم", "95م", "4000", "15000", "غرفتان وصالة وريسبشن وطرقة، عدادات وغاز، الدور الرابع (تحديث)", "available"],
+[397, "شقة", "بيع", "بطن الجبل", "75م", "600000", "", "", "available"],
+[396, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[395, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[394, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[393, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[392, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[391, "شقة", "بيع", "منشية البكري خلف نادي هليوبوليس", "135م", "٥،٣٠٠ كما كُتبت", "", "", "available"],
+[390, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "إعادة نشر كود 383", "available"],
+[389, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "مفروشة، إعادة ترقيم من 384", "available"],
+[385, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[383, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "أعيد نشرها بكود 390", "available"],
+[382, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[381, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "بتقديمة (القيمة غير مذكورة)", "available"],
+[380, "محل", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[379, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[378, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[377, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[376, "شقة", "غير مذكور", "غير مذكورة في الجروب", "", "", "", "السعر والمساحة غير مذكورين", "available"],
+[374, "شقة", "بيع", "غير مذكورة في الجروب", "115م", "", "", "", "available"],
+[373, "شقة", "بيع", "غير مذكورة في الجروب", "85م", "700000", "", "", "available"],
+[372, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[371, "شقة", "بيع", "أمام سنتر عبد الله بمنطي، شبرا الخيمة", "63م", "", "", "شقة إسكان، غرفتان وصالة وحمام ومطبخ، دور أول علوي على الشارع الرئيسي، تشطيب لوكس يحتاج دهانًا بسيطًا، عداد كهرباء كارت وغاز طبيعي ووحدة رفع، قسط 194، السعر الإجمالي غير مذكور", "available"],
+[370, "شقة", "بيع", "أول شارع الروضة قرب قهوة المحلاوي", "85م", "720000", "", "دور ثامن، برج بأسانسير، شقتان متاحتان، قابل لتفاوض بسيط", "available"],
+[369, "منزل", "بيع", "غير مذكورة في الجروب", "", "600000", "", "بيت", "available"],
+[368, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "قيمة الإيجار غير مذكورة", "available"],
+[367, "محل", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[365, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[364, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[363, "وحدة", "إيجار", "غير مذكورة في الجروب", "", "5800", "شهرين", "", "available"],
+[361, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[360, "شقة", "غير مذكور", "بجوار القاعات", "120م", "", "", "نوع البيع/الإيجار والسعر غير مذكورين", "available"],
+[359, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[358, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[357, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[356, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "مفروشة", "available"],
+[355, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[354, "محل", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[353, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[352, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[351, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[350, "شقة", "إيجار", "الشعراوي", "", "", "", "", "available"],
+[349, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "نفس وحدة 348 تقريبًا", "available"],
+[348, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "نفس وحدة 349 تقريبًا", "available"],
+[347, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[346, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[345, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[344, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[342, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[341, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[340, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[339, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"],
+[338, "شقة", "بيع", "برج 6", "", "", "", "دور ثانٍ، السعر غير واضح في الإعلان", "available"],
+[337, "شقة", "إيجار", "غير مذكورة في الجروب", "", "", "", "تأمين مذكور في الإعلان (القيمة غير ظاهرة)", "available"],
+[336, "شقة", "بيع", "غير مذكورة في الجروب", "", "", "", "", "available"]
+].map(a=>({code:a[0],type:a[1],deal:a[2],area:a[3],size:a[4],price:a[5],deposit:a[6],details:a[7],status:a[8]}));
+
+const LS_DATA="masar_catalog_units_v2", LS_PASS="masar_catalog_admin_hash_v1";
+let units;
+try{units=JSON.parse(localStorage.getItem(LS_DATA))||structuredClone(DEFAULT_UNITS)}catch(e){units=structuredClone(DEFAULT_UNITS)}
+let filter="الكل", admin=false, editing=null;
+const FILTERS=["الكل","إيجار","بيع","شقق","محلات","كافيهات","المتاح"];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(LS_DATA,JSON.stringify(units))}
+function fmt(p){if(!p)return"—";const n=Number(String(p).replace(/,/g,""));return isNaN(n)?p:n.toLocaleString("en-US")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function hash(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function matches(u){
+ if(filter==="إيجار"&&u.deal!=="إيجار")return false;
+ if(filter==="بيع"&&u.deal!=="بيع")return false;
+ if(filter==="شقق"&&u.type!=="شقة")return false;
+ if(filter==="محلات"&&u.type!=="محل")return false;
+ if(filter==="كافيهات"&&u.type!=="كافيه")return false;
+ if(filter==="المتاح"&&u.status!=="available")return false;
+ const q=$("q").value.trim();
+ return !q||JSON.stringify(u).includes(q);
+}
+function render(){
+ $("filters").innerHTML=FILTERS.map(f=>`<button class="${f===filter?"active":""}" onclick="setFilter('${f}')">${f}</button>`).join("");
+ const list=[...units].sort((a,b)=>b.code-a.code).filter(matches);
+ $("count").textContent=`${list.length} وحدة`;
+ $("grid").innerHTML=list.map(u=>`
+ <article class="card ${u.status!=="available"?"unavailable":""}">
+  <div class="code">${esc(u.code)}</div>
+  <div class="badges"><span class="badge">${esc(u.type)}</span><span class="badge">${esc(u.deal)}</span>
+  <span class="badge ${u.status==="available"?"ok":"no"}">${u.status==="available"?"متاح":"🌟 غير متاح"}</span></div>
+  <div class="area">📍 ${esc(u.area)}</div>
+  <div class="meta">
+   ${u.size?`المساحة: ${esc(u.size)}<br>`:""}
+   ${u.price?`<span class="price">${esc(fmt(u.price))}</span><br>`:""}
+   ${u.deposit?`التأمين: ${esc(fmt(u.deposit))}<br>`:""}
+   ${u.details?esc(u.details):""}
+  </div>
+  <div class="actions">
+   <a class="wa" target="_blank" href="https://wa.me/201507735506?text=${encodeURIComponent("بسال عن كود "+u.code)}">واتساب</a>
+   <a class="wa" target="_blank" href="https://wa.me/201507735506?text=${encodeURIComponent("عاوز فيديو كود "+u.code)}">🎬 طلب فيديو</a>
+   <button class="copy" onclick="copyAd(${u.code})">نسخ إعلان</button>
+   ${admin?`<button onclick="editUnit(${u.code})">تعديل</button>
+   <button onclick="toggleUnit(${u.code})">${u.status==="available"?"🌟 غير متاح":"رجّعها متاحة"}</button>
+   <button class="danger" onclick="deleteUnit(${u.code})">حذف</button>`:""}
+  </div>
+ </article>`).join("")||"<p>لا توجد وحدات مطابقة.</p>";
+ for(const id of["addBtn","exportBtn","resetBtn","lockBtn"])$(id).style.display=admin?"":"none";
+ $("adminBtn").style.display=admin?"none":"";
+}
+function setFilter(f){filter=f;render()}
+async function copyAd(code){const u=units.find(x=>x.code===code);if(!u)return;
+ const t=`${u.type} ${u.deal}\n📍 ${u.area}\n${u.size?"المساحة: "+u.size+"\n":""}متاح فيديو\n📞 تواصل واتساب: 01507735506 / 01507736488\n🔢 الكود: ${u.code}`;
+ await navigator.clipboard.writeText(t);alert("اتنسخ الإعلان");}
+$("q").addEventListener("input",render);
+$("adminBtn").onclick=async()=>{
+ const saved=localStorage.getItem(LS_PASS);
+ if(!saved){
+   const p=prompt("اختار كلمة سر الأدمن (أول مرة):");if(!p)return;
+   const p2=prompt("اكتبها تاني للتأكيد:");if(p!==p2)return alert("كلمة السر مش متطابقة");
+   localStorage.setItem(LS_PASS,await hash(p));admin=true;alert("اتعملت كلمة السر. احفظها، مفيش استرجاع من غير مسح بيانات المتصفح.");
+ }else{
+   const p=prompt("كلمة سر الأدمن:");if(!p)return;
+   if(await hash(p)!==saved)return alert("كلمة السر غلط");
+   admin=true;
+ }
+ render();
+};
+$("lockBtn").onclick=()=>{admin=false;$("formPanel").classList.remove("open");render()};
+$("addBtn").onclick=()=>{editing=null;$("formTitle").textContent="إضافة وحدة";
+ for(const id of["f_code","f_area","f_size","f_price","f_deposit","f_details"])$(id).value="";
+ $("f_code").value=Math.max(0,...units.map(u=>u.code))+1;$("formPanel").classList.add("open");scrollTo({top:0,behavior:"smooth"})};
+function editUnit(code){const u=units.find(x=>x.code===code);if(!u)return;editing=code;$("formTitle").textContent="تعديل كود "+code;
+ $("f_code").value=u.code;$("f_type").value=u.type;$("f_deal").value=u.deal;$("f_status").value=u.status;
+ $("f_area").value=u.area;$("f_size").value=u.size;$("f_price").value=u.price;$("f_deposit").value=u.deposit;$("f_details").value=u.details;
+ $("formPanel").classList.add("open");scrollTo({top:0,behavior:"smooth"})}
+$("cancelBtn").onclick=()=>$("formPanel").classList.remove("open");
+$("saveBtn").onclick=()=>{
+ const u={code:Number($("f_code").value),type:$("f_type").value,deal:$("f_deal").value,status:$("f_status").value,
+ area:$("f_area").value.trim(),size:$("f_size").value.trim(),price:$("f_price").value.trim(),deposit:$("f_deposit").value.trim(),details:$("f_details").value.trim()};
+ if(!u.code||!u.area)return alert("الكود والمنطقة لازمين");
+ if(units.some(x=>x.code===u.code&&x.code!==editing))return alert("الكود موجود قبل كده");
+ if(editing===null)units.push(u);else units=units.map(x=>x.code===editing?u:x);
+ save();$("formPanel").classList.remove("open");render();
+};
+function toggleUnit(code){const u=units.find(x=>x.code===code);u.status=u.status==="available"?"unavailable":"available";save();render()}
+function deleteUnit(code){if(!confirm("حذف كود "+code+" نهائيًا من النسخة دي؟"))return;units=units.filter(x=>x.code!==code);save();render()}
+$("resetBtn").onclick=()=>{if(!confirm("رجوع للبيانات الأصلية ومسح تعديلات الجهاز ده؟"))return;units=structuredClone(DEFAULT_UNITS);save();render()};
+$("exportBtn").onclick=()=>{
+ const blob=new Blob([JSON.stringify(units,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="masar-catalog-units.json";a.click();
+};
+render();
+</script>
+</body>
+</html>
