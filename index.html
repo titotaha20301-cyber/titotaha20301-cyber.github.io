@@ -20,6 +20,8 @@ button.active{background:#0b3d91;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px rgba(20,40,80,.08);border-top:6px solid #1464d2}
 .card.unavailable{opacity:.65;border-top-color:#999}
+.unit-photo{width:calc(100% + 32px);height:210px;object-fit:cover;display:block;margin:-16px -16px 14px;border-radius:18px 18px 0 0;background:#eef4ff}
+.photo-preview{width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-top:8px;display:none}
 .code{font-size:42px;font-weight:900;color:#0b3d91;line-height:1}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.badge{background:#eef4ff;color:#0b3d91;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700}
 .badge.ok{background:#e7f7ec;color:#137333}.badge.no{background:#f1f1f1;color:#555}
@@ -68,6 +70,9 @@ footer{text-align:center;padding:28px;color:#555}
 <div><label>السعر / الإيجار</label><input id="f_price"></div>
 <div><label>التأمين</label><input id="f_deposit"></div>
 </div>
+<label>صورة الوحدة</label><input id="f_photo" type="file" accept="image/*">
+<img id="photoPreview" class="photo-preview" alt="معاينة صورة الوحدة">
+<div class="actions"><button type="button" id="removePhotoBtn" class="copy" style="display:none">حذف الصورة</button></div>
 <label>التفاصيل</label><textarea id="f_details" rows="3"></textarea>
 <div class="actions"><button id="saveBtn">حفظ</button><button id="cancelBtn" class="copy">إلغاء</button></div>
 <p class="muted">الحفظ هنا دائم على نفس الجهاز والمتصفح. عشان التعديل يوصل لكل اللي معاهم الرابط، صدّر البيانات وابعتها لتحديث النسخة المنشورة، أو اربط الكتالوج بقاعدة بيانات مجانية بحساب.</p>
@@ -175,7 +180,7 @@ const DEFAULT_UNITS=[
 const LS_DATA="masar_catalog_units_v3", LS_PASS="masar_catalog_admin_hash_v1";
 let units;
 try{units=JSON.parse(localStorage.getItem(LS_DATA))||structuredClone(DEFAULT_UNITS)}catch(e){units=structuredClone(DEFAULT_UNITS)}
-let filter="الكل", admin=false, editing=null;
+let filter="الكل", admin=false, editing=null, currentPhoto="";
 const FILTERS=["الكل","إيجار","بيع","شقق","محلات","كافيهات","المتاح"];
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(LS_DATA,JSON.stringify(units))}
@@ -198,6 +203,7 @@ function render(){
  $("count").textContent=`${list.length} وحدة`;
  $("grid").innerHTML=list.map(u=>`
  <article class="card ${u.status!=="available"?"unavailable":""}">
+  ${u.photo?`<img class="unit-photo" src="${esc(u.photo)}" alt="صورة كود ${esc(u.code)}" loading="lazy">`:""}
   <div class="code">${esc(u.code)}</div>
   <div class="badges"><span class="badge">${esc(u.type)}</span><span class="badge">${esc(u.deal)}</span>
   <span class="badge ${u.status==="available"?"ok":"no"}">${u.status==="available"?"متاح":"🌟 غير متاح"}</span></div>
@@ -239,21 +245,45 @@ $("adminBtn").onclick=async()=>{
  render();
 };
 $("lockBtn").onclick=()=>{admin=false;$("formPanel").classList.remove("open");render()};
+function showPhotoPreview(){
+ const img=$("photoPreview");
+ if(currentPhoto){img.src=currentPhoto;img.style.display="block";$("removePhotoBtn").style.display=""}
+ else{img.removeAttribute("src");img.style.display="none";$("removePhotoBtn").style.display="none"}
+}
+$("removePhotoBtn").onclick=()=>{currentPhoto="";$("f_photo").value="";showPhotoPreview()};
+$("f_photo").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!file.type.startsWith("image/"))return alert("اختار صورة");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const max=900, scale=Math.min(1,max/Math.max(img.width,img.height));
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   currentPhoto=canvas.toDataURL("image/jpeg",0.72);showPhotoPreview();
+  };
+  img.onerror=()=>alert("الصورة مش شغالة");
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+});
 $("addBtn").onclick=()=>{editing=null;$("formTitle").textContent="إضافة وحدة";
- for(const id of["f_code","f_area","f_size","f_price","f_deposit","f_details"])$(id).value="";
+ for(const id of["f_code","f_area","f_size","f_price","f_deposit","f_details","f_photo"])$(id).value="";currentPhoto="";showPhotoPreview();
  $("f_code").value=Math.max(0,...units.map(u=>u.code))+1;$("formPanel").classList.add("open");scrollTo({top:0,behavior:"smooth"})};
 function editUnit(code){const u=units.find(x=>x.code===code);if(!u)return;editing=code;$("formTitle").textContent="تعديل كود "+code;
  $("f_code").value=u.code;$("f_type").value=u.type;$("f_deal").value=u.deal;$("f_status").value=u.status;
- $("f_area").value=u.area;$("f_size").value=u.size;$("f_price").value=u.price;$("f_deposit").value=u.deposit;$("f_details").value=u.details;
+ $("f_area").value=u.area;$("f_size").value=u.size;$("f_price").value=u.price;$("f_deposit").value=u.deposit;$("f_details").value=u.details;$("f_photo").value="";currentPhoto=u.photo||"";showPhotoPreview();
  $("formPanel").classList.add("open");scrollTo({top:0,behavior:"smooth"})}
 $("cancelBtn").onclick=()=>$("formPanel").classList.remove("open");
 $("saveBtn").onclick=()=>{
  const u={code:Number($("f_code").value),type:$("f_type").value,deal:$("f_deal").value,status:$("f_status").value,
- area:$("f_area").value.trim(),size:$("f_size").value.trim(),price:$("f_price").value.trim(),deposit:$("f_deposit").value.trim(),details:$("f_details").value.trim()};
+ area:$("f_area").value.trim(),size:$("f_size").value.trim(),price:$("f_price").value.trim(),deposit:$("f_deposit").value.trim(),details:$("f_details").value.trim(),photo:currentPhoto};
  if(!u.code||!u.area)return alert("الكود والمنطقة لازمين");
  if(units.some(x=>x.code===u.code&&x.code!==editing))return alert("الكود موجود قبل كده");
  if(editing===null)units.push(u);else units=units.map(x=>x.code===editing?u:x);
- save();$("formPanel").classList.remove("open");render();
+ try{save()}catch(e){return alert("الصورة كبيرة على مساحة المتصفح، جرّب صورة أصغر")} $("formPanel").classList.remove("open");render();
 };
 function toggleUnit(code){const u=units.find(x=>x.code===code);u.status=u.status==="available"?"unavailable":"available";save();render()}
 function deleteUnit(code){if(!confirm("حذف كود "+code+" نهائيًا من النسخة دي؟"))return;units=units.filter(x=>x.code!==code);save();render()}
