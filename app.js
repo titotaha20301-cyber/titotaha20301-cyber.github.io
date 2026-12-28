@@ -309,7 +309,7 @@ if (typeof document !== "undefined") {
     $("exportBtn").style.display = editable ? "" : "none";
     $("usersBtn").style.display = MasarUnits.canManageUsers(profile && profile.role) ? "" : "none";
     $("lockBtn").style.display = profile ? "" : "none";
-    $("claimOwnerBtn").style.display = profile && profile.role === "pending" && (localTest || profile.email === String(config.ownerEmail || "").toLowerCase()) ? "" : "none";
+    $("claimOwnerBtn").style.display = profile && profile.role === "pending" && $("authPanel").dataset.mode !== "supervisors" && (localTest || profile.email === String(config.ownerEmail || "").toLowerCase()) ? "" : "none";
     $("grid").innerHTML = list.map(u => `
       <article class="card ${u.status !== "available" ? "unavailable" : ""}">
         ${u.photo_url ? `<img class="unit-photo" src="${esc(u.photo_url)}" alt="صورة كود ${esc(u.code)}" loading="lazy">` : ""}
@@ -412,7 +412,22 @@ if (typeof document !== "undefined") {
   }
 
   $("q").addEventListener("input", render);
-  $("adminBtn").onclick = () => { $("authPanel").classList.toggle("open"); if (!configured) status("لسه محتاجين ربط قاعدة البيانات عشان الحسابات تشتغل.", "info"); };
+  function openAuth(mode) {
+    const panel = $("authPanel");
+    const sameMode = panel.classList.contains("open") && panel.dataset.mode === mode;
+    panel.dataset.mode = mode;
+    $("authTitle").textContent = mode === "admin" ? "دخول الأدمن" : "دخول المشرفين";
+    $("authHint").textContent = mode === "admin"
+      ? "دخول الأدمن صاحب الموقع. أول مرة اعمل حساب بإيميلك وبعدين اضغط «تفعيل حساب المالك»."
+      : "المشرف الجديد يعمل حسابًا أولًا، ثم الأدمن يوافق عليه من «المشرفون». بعد الموافقة يقدر ينشر ويعدل بنفسه، والتعديل يظهر لكل الزوار.";
+    $("signupBtn").textContent = mode === "admin" ? "إنشاء حساب الأدمن" : "إنشاء حساب مشرف";
+    render();
+    panel.classList.toggle("open", !sameMode);
+    if (!configured) status("لسه محتاجين ربط قاعدة البيانات عشان الحسابات تشتغل.", "info");
+    if (!sameMode) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("adminBtn").onclick = () => openAuth("admin");
+  $("supervisorsBtn").onclick = () => openAuth("supervisors");
   $("closeAuthBtn").onclick = () => $("authPanel").classList.remove("open");
   $("loginBtn").onclick = async event => {
     if (!configured) return status("ربط قاعدة البيانات لسه مش مفعّل.", "err");

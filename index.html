@@ -7,9 +7,11 @@
 <meta name="description" content="الوحدات - مسار للتسويق العقاري — شقق ومحلات وكافيهات للإيجار والبيع">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f7f1e3;color:#17233b}
-header{position:relative;background:linear-gradient(135deg,#0b3d91,#1464d2);color:#fff;padding:68px 18px 28px;text-align:center}
-.admin-login{position:absolute;top:14px;left:14px;z-index:10;background:#ffd54d;color:#17233b;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:10px 18px;font-size:15px}
-.admin-login:hover,.admin-login:focus-visible{background:#fff;color:#0b3d91;outline:3px solid #ffd54d;outline-offset:2px}
+header{position:relative;background:linear-gradient(135deg,#0b3d91,#1464d2);color:#fff;padding:118px 18px 28px;text-align:center}
+.side-login{position:absolute;top:14px;left:14px;z-index:10;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.admin-login{background:#ffd54d;color:#17233b;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:10px 18px;font-size:15px}
+.supervisors-login{background:#fff;color:#0b3d91;border:2px solid #ffd54d;box-shadow:0 4px 14px rgba(0,0,0,.28);padding:10px 18px;font-size:15px}
+.admin-login:hover,.admin-login:focus-visible,.supervisors-login:hover,.supervisors-login:focus-visible{background:#fff;color:#0b3d91;outline:3px solid #ffd54d;outline-offset:2px}
 header h1{margin:0;font-size:34px}header p{margin:6px 0;opacity:.92}.phones a{color:#fff;font-weight:700;text-decoration:none;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px;display:inline-block;margin:4px;direction:ltr}
 .wrap{max-width:1100px;margin:auto;padding:16px}.controls{position:sticky;top:0;background:#f7f1e3;padding:12px 0;z-index:5}
 input,select,textarea{width:100%;padding:12px;border:1px solid #d8cdb4;border-radius:12px;font-size:16px;background:#fff;font-family:inherit}
@@ -30,7 +32,10 @@ footer{text-align:center;padding:28px;color:#555}@media(max-width:600px){.row,.u
 </head>
 <body>
 <header>
+<div class="side-login">
 <button id="adminBtn" class="admin-login">🔐 دخول الأدمن</button>
+<button id="supervisorsBtn" class="supervisors-login">👥 دخول المشرفين</button>
+</div>
 <h1>مسار للتسويق العقاري</h1>
 <p>الوحدات — تواصل. عاين. امتلك.</p>
 <div class="phones"><a href="tel:01507735506">01507735506</a><a href="tel:01507736488">01507736488</a></div>
@@ -52,8 +57,8 @@ footer{text-align:center;padding:28px;color:#555}@media(max-width:600px){.row,.u
 </div>
 
 <section class="panel" id="authPanel">
-<h2>دخول المالك والمشرفين</h2>
-<p class="muted">المشرف الجديد يعمل حسابًا أولًا، ثم المالك يوافق عليه من «المشرفون». بعد الموافقة يقدر ينشر ويعدل بنفسه، والتعديل يظهر لكل الزوار.</p>
+<h2 id="authTitle">دخول الأدمن</h2>
+<p class="muted" id="authHint">دخول الأدمن صاحب الموقع.</p>
 <label>الإيميل</label><input id="auth_email" type="email" autocomplete="email" dir="ltr">
 <label>كلمة السر</label><input id="auth_password" type="password" autocomplete="current-password" dir="ltr">
 <div class="actions">
