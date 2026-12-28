@@ -82,6 +82,11 @@ const MasarUnits = (() => {
       return { profile: this.publicProfile(user) };
     }
     async logout() { this.state.sessionUserId = null; this.save(); }
+    async changePassword(password) {
+      const user = this.currentUser(); if (!user) throw new Error("سجل دخول الأول");
+      if (String(password || "").length < 8) throw new Error("كلمة السر 8 حروف على الأقل");
+      user.passwordHash = await this.hashFn(password); this.save();
+    }
     async currentProfile() { return this.publicProfile(this.currentUser()); }
     async claimFirstOwner() {
       const user = this.currentUser();
@@ -182,6 +187,10 @@ const MasarUnits = (() => {
     async logout() {
       try { if (this.session()) await this.request("/auth/v1/logout", { method: "POST" }); }
       finally { this.saveSession(null); }
+    }
+    async changePassword(password) {
+      if (String(password || "").length < 8) throw new Error("كلمة السر 8 حروف على الأقل");
+      await this.request("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password }) });
     }
     async currentProfile() {
       if (!this.session()) return null;
@@ -309,6 +318,7 @@ if (typeof document !== "undefined") {
     $("exportBtn").style.display = editable ? "" : "none";
     $("usersBtn").style.display = MasarUnits.canManageUsers(profile && profile.role) ? "" : "none";
     $("lockBtn").style.display = profile ? "" : "none";
+    $("changePasswordBtn").style.display = profile ? "" : "none";
     $("claimOwnerBtn").style.display = profile && profile.role === "pending" && $("authPanel").dataset.mode !== "supervisors" && (localTest || profile.email === String(config.ownerEmail || "").toLowerCase()) ? "" : "none";
     $("grid").innerHTML = list.map(u => `
       <article class="card ${u.status !== "available" ? "unavailable" : ""}">
@@ -450,6 +460,11 @@ if (typeof document !== "undefined") {
   $("claimOwnerBtn").onclick = async event => {
     busy(event.currentTarget, true);
     try { profile = await backend.claimFirstOwner(); render(); status("اتفعّل حساب المالك.", "ok"); }
+    catch (error) { status(error.message, "err"); } finally { busy(event.currentTarget, false); }
+  };
+  $("changePasswordBtn").onclick = async event => {
+    busy(event.currentTarget, true);
+    try { await backend.changePassword($("auth_password").value); $("auth_password").value = ""; status("اتغيرت كلمة السر.", "ok"); }
     catch (error) { status(error.message, "err"); } finally { busy(event.currentTarget, false); }
   };
   $("lockBtn").onclick = async () => { await backend.logout(); profile = null; $("formPanel").classList.remove("open"); $("usersPanel").classList.remove("open"); render(); status("تم تسجيل الخروج.", "ok"); };
